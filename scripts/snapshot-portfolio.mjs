@@ -13,6 +13,11 @@ const [projects, skills, experience, education] = await Promise.all(
   ["projects", "skills", "experience", "education"].map(get),
 );
 
+const about = await (await fetch("https://1r6.dev/about")).text();
+const interests = [...about.matchAll(/\\"className\\":\\"tag\\",\\"children\\":\\"([^\\"]*)/g)]
+  .map((m) => m[1].trim());
+if (!interests.length) throw new Error("no interest tags found on /about");
+
 const snapshot = {
   source: BASE,
   snapshotDate: new Date().toISOString().slice(0, 10),
@@ -21,9 +26,15 @@ const snapshot = {
     title: p.title,
     // Short name used in the README: the part before the first colon.
     name: p.title.split(":")[0].trim(),
-    summary: p.summary,
+    tagline: p.title.includes(":") ? p.title.slice(p.title.indexOf(":") + 1).trim() : null,
+    skills: p.skills.map((s) => s.name),
   })),
-  skills: skills.map((g) => ({ label: g.label, skills: g.skills.map((s) => s.name) })),
+  skills: skills.map((g) => ({
+    label: g.label,
+    skills: g.skills.map((s) => ({ name: s.name, level: s.level })),
+  })),
+  // Interest tags as rendered on /about (not in the JSON API).
+  interests,
   experience: experience.map(({ role, org, startDate, endDate }) => ({ role, org, startDate, endDate })),
   education: education.map(({ institution, degree, startDate, endDate }) => ({ institution, degree, startDate, endDate })),
 };

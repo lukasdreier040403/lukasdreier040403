@@ -6,144 +6,366 @@
       "slug": "1r6-portfolio",
       "title": "1r6: This Portfolio",
       "name": "1r6",
-      "summary": "A full-stack, bilingual portfolio with a database-driven admin dashboard and a terminal/glitch decode hero, built on Next.js, Prisma and PostgreSQL."
+      "tagline": "This Portfolio",
+      "skills": [
+        "Next.js",
+        "Docker",
+        "React",
+        "TypeScript",
+        "PostgreSQL"
+      ]
     },
     {
       "slug": "repolens",
       "title": "RepoLens: Polyglot Repo-Intelligence SaaS",
       "name": "RepoLens",
-      "summary": "A polyglot repo-intelligence SaaS built on Next.js, .NET and Python (FastAPI): multi-tenant codebase analysis with a deterministic health score, scheduled dependency rescans and load testing, running locally under Docker Compose while the LLM layer stays on the roadmap."
-    },
-    {
-      "slug": "apprenticeship-fullstack-system",
-      "title": "Production-grade Full-Stack System (Apprenticeship)",
-      "name": "Production-grade Full-Stack System (Apprenticeship)",
-      "summary": "A production-grade full-stack system with a Next.js admin dashboard, JWT/2FA/API-key auth, Clean Architecture, Docker, OpenAPI and unit testing."
-    },
-    {
-      "slug": "broen",
-      "title": "broen: Rust + Python ML Pipeline",
-      "name": "broen",
-      "summary": "A cross-language machine-learning pipeline in Rust and Python: LightGBM models exported to ONNX, with the Python and Rust inference bundles verified for parity in continuous integration."
-    },
-    {
-      "slug": "formand",
-      "title": "formand: Agent-Orchestration Daemon",
-      "name": "formand",
-      "summary": "A local-first orchestration daemon that supervises Claude Code agents under deterministic policy gates, with a hard structural wall that blocks any autonomous merge to the main branch."
-    }
-  ],
-  "skills": [
-    {
-      "label": "Frontend",
+      "tagline": "Polyglot Repo-Intelligence SaaS",
       "skills": [
         "Next.js",
-        "React",
-        "TypeScript",
-        "shadcn/ui",
-        "HTML",
-        "CSS",
-        "Tailwind CSS",
-        "Angular",
-        "JavaScript",
-        "Accessibility (a11y)",
-        "Vue"
-      ]
-    },
-    {
-      "label": "Backend",
-      "skills": [
-        "ASP.NET Core",
-        "C#",
         ".NET",
-        "Entity Framework Core",
-        "RESTful API Design",
-        "Python",
-        "Java",
-        "Kotlin",
-        "Spring",
-        "XML/JSON processing",
+        "k6 load testing",
         "FastAPI",
         "Background jobs (ARQ)",
         "Multi-tenancy"
       ]
     },
     {
+      "slug": "apprenticeship-fullstack-system",
+      "title": "Production-grade Full-Stack System (Apprenticeship)",
+      "name": "Production-grade Full-Stack System (Apprenticeship)",
+      "tagline": null,
+      "skills": [
+        "ASP.NET Core",
+        "Docker",
+        "C#",
+        ".NET",
+        "PostgreSQL"
+      ]
+    },
+    {
+      "slug": "broen",
+      "title": "broen: Rust + Python ML Pipeline",
+      "name": "broen",
+      "tagline": "Rust + Python ML Pipeline",
+      "skills": [
+        "Python",
+        "LightGBM",
+        "Rust",
+        "ONNX Runtime",
+        "MLOps"
+      ]
+    },
+    {
+      "slug": "formand",
+      "title": "formand: Agent-Orchestration Daemon",
+      "name": "formand",
+      "tagline": "Agent-Orchestration Daemon",
+      "skills": [
+        "Agent orchestration",
+        "Rust",
+        "systemd / daemons",
+        "PTY / terminal automation",
+        "Policy-gated autonomy"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "label": "Frontend",
+      "skills": [
+        {
+          "name": "Next.js",
+          "level": "CORE"
+        },
+        {
+          "name": "React",
+          "level": "CORE"
+        },
+        {
+          "name": "TypeScript",
+          "level": "CORE"
+        },
+        {
+          "name": "shadcn/ui",
+          "level": "CORE"
+        },
+        {
+          "name": "HTML",
+          "level": "CORE"
+        },
+        {
+          "name": "CSS",
+          "level": "CORE"
+        },
+        {
+          "name": "Tailwind CSS",
+          "level": "CORE"
+        },
+        {
+          "name": "Angular",
+          "level": "STRONG"
+        },
+        {
+          "name": "JavaScript",
+          "level": "STRONG"
+        },
+        {
+          "name": "Accessibility (a11y)",
+          "level": "STRONG"
+        },
+        {
+          "name": "Vue",
+          "level": "FAMILIAR"
+        }
+      ]
+    },
+    {
+      "label": "Backend",
+      "skills": [
+        {
+          "name": "ASP.NET Core",
+          "level": "CORE"
+        },
+        {
+          "name": "C#",
+          "level": "CORE"
+        },
+        {
+          "name": ".NET",
+          "level": "CORE"
+        },
+        {
+          "name": "Entity Framework Core",
+          "level": "CORE"
+        },
+        {
+          "name": "RESTful API Design",
+          "level": "CORE"
+        },
+        {
+          "name": "Python",
+          "level": "STRONG"
+        },
+        {
+          "name": "Java",
+          "level": "FAMILIAR"
+        },
+        {
+          "name": "Kotlin",
+          "level": "FAMILIAR"
+        },
+        {
+          "name": "Spring",
+          "level": "FAMILIAR"
+        },
+        {
+          "name": "XML/JSON processing",
+          "level": "FAMILIAR"
+        },
+        {
+          "name": "FastAPI",
+          "level": "FAMILIAR"
+        },
+        {
+          "name": "Background jobs (ARQ)",
+          "level": "FAMILIAR"
+        },
+        {
+          "name": "Multi-tenancy",
+          "level": "FAMILIAR"
+        }
+      ]
+    },
+    {
       "label": "Data",
       "skills": [
-        "PostgreSQL",
-        "SQL",
-        "Data ingestion pipelines",
-        "Redis"
+        {
+          "name": "PostgreSQL",
+          "level": "STRONG"
+        },
+        {
+          "name": "SQL",
+          "level": "STRONG"
+        },
+        {
+          "name": "Data ingestion pipelines",
+          "level": "STRONG"
+        },
+        {
+          "name": "Redis",
+          "level": "FAMILIAR"
+        }
       ]
     },
     {
       "label": "DevOps",
       "skills": [
-        "Docker",
-        "Linux",
-        "CI/CD",
-        "Cloud platforms",
-        "Environment-based configuration",
-        "Docker Compose"
+        {
+          "name": "Docker",
+          "level": "CORE"
+        },
+        {
+          "name": "Linux",
+          "level": "STRONG"
+        },
+        {
+          "name": "CI/CD",
+          "level": "STRONG"
+        },
+        {
+          "name": "Cloud platforms",
+          "level": "STRONG"
+        },
+        {
+          "name": "Environment-based configuration",
+          "level": "FAMILIAR"
+        },
+        {
+          "name": "Docker Compose",
+          "level": "FAMILIAR"
+        }
       ]
     },
     {
       "label": "Security",
       "skills": [
-        "JWT & MFA",
-        "RBAC & API keys",
-        "Secrets management",
-        "Dependency & vulnerability scanning (OSV)"
+        {
+          "name": "JWT & MFA",
+          "level": "STRONG"
+        },
+        {
+          "name": "RBAC & API keys",
+          "level": "STRONG"
+        },
+        {
+          "name": "Secrets management",
+          "level": "STRONG"
+        },
+        {
+          "name": "Dependency & vulnerability scanning (OSV)",
+          "level": "FAMILIAR"
+        }
       ]
     },
     {
       "label": "Tooling",
       "skills": [
-        "Git",
-        "GitHub",
-        "Jira"
+        {
+          "name": "Git",
+          "level": "CORE"
+        },
+        {
+          "name": "GitHub",
+          "level": "CORE"
+        },
+        {
+          "name": "Jira",
+          "level": "STRONG"
+        }
       ]
     },
     {
       "label": "Practices",
       "skills": [
-        "Clean Architecture",
-        "SOLID",
-        "Scrum",
-        "Unit testing",
-        "CQRS",
-        "k6 load testing",
-        "Playwright"
+        {
+          "name": "Clean Architecture",
+          "level": "CORE"
+        },
+        {
+          "name": "SOLID",
+          "level": "CORE"
+        },
+        {
+          "name": "Scrum",
+          "level": "CORE"
+        },
+        {
+          "name": "Unit testing",
+          "level": "STRONG"
+        },
+        {
+          "name": "CQRS",
+          "level": "FAMILIAR"
+        },
+        {
+          "name": "k6 load testing",
+          "level": "FAMILIAR"
+        },
+        {
+          "name": "Playwright",
+          "level": "FAMILIAR"
+        }
       ]
     },
     {
       "label": "Machine Learning",
       "skills": [
-        "LightGBM",
-        "Gradient-boosted trees",
-        "ONNX Runtime",
-        "MLOps",
-        "Feature engineering"
+        {
+          "name": "LightGBM",
+          "level": "FAMILIAR"
+        },
+        {
+          "name": "Gradient-boosted trees",
+          "level": "FAMILIAR"
+        },
+        {
+          "name": "ONNX Runtime",
+          "level": "FAMILIAR"
+        },
+        {
+          "name": "MLOps",
+          "level": "FAMILIAR"
+        },
+        {
+          "name": "Feature engineering",
+          "level": "FAMILIAR"
+        }
       ]
     },
     {
       "label": "Systems Programming",
       "skills": [
-        "Rust",
-        "systemd / daemons",
-        "PTY / terminal automation"
+        {
+          "name": "Rust",
+          "level": "FAMILIAR"
+        },
+        {
+          "name": "systemd / daemons",
+          "level": "FAMILIAR"
+        },
+        {
+          "name": "PTY / terminal automation",
+          "level": "FAMILIAR"
+        }
       ]
     },
     {
       "label": "Agentic Engineering",
       "skills": [
-        "Agent orchestration",
-        "Multi-agent workflows",
-        "AI-assisted development",
-        "Policy-gated autonomy"
+        {
+          "name": "Agent orchestration",
+          "level": "STRONG"
+        },
+        {
+          "name": "Multi-agent workflows",
+          "level": "STRONG"
+        },
+        {
+          "name": "AI-assisted development",
+          "level": "STRONG"
+        },
+        {
+          "name": "Policy-gated autonomy",
+          "level": "FAMILIAR"
+        }
       ]
     }
+  ],
+  "interests": [
+    "Road cycling (incl. 2 years at elite level)",
+    "Gaming (community + early English confidence)",
+    "Music + exploring genres",
+    "Stock market"
   ],
   "experience": [
     {
