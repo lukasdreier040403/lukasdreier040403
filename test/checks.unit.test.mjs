@@ -1,19 +1,68 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { missingProjects, unknownProjects, staleFutureClaims } from "../scripts/readme-checks.mjs";
+import {
+  aboutLines, expectedAbout, missingProjects, projectRowProblems,
+  stackDiff, staleFutureClaims, unknownProjects,
+} from "../scripts/readme-checks.mjs";
 
-const fx = { projects: [{ name: "alpha" }, { name: "beta" }] };
-const md = (...names) => `# x\n\n## Projects\n\n${names.map((n) => `- **${n}** - y`).join("\n")}\n\n## Other\n`;
+const fx = {
+  projects: [
+    { slug: "a", name: "alpha", tagline: "Tag A", skills: ["X", "Y", "Z"] },
+    { slug: "b", name: "beta", tagline: null, skills: ["X", "Y"] },
+  ],
+  skills: [
+    { label: "One", skills: [{ name: "X", level: "CORE" }, { name: "Q", level: "STRONG" }] },
+    { label: "Two", skills: [{ name: "Q2", level: "FAMILIAR" }] },
+  ],
+  experience: [{ role: "R", org: "O", startDate: "2026-09-15" }],
+  education: [{ degree: "D", institution: "I", startDate: "2026-09-01", endDate: "2029-06-30" }],
+  interests: ["Cycling"],
+};
+const row = (slug, name, tag, badges) =>
+  `<tr><td><a href="https://1r6.dev/projects/${slug}"><b>${name}</b></a></td><td>${tag}</td>` +
+  `<td>${badges.map((b) => `<img src="s" alt="${b}" />`).join(" ")}</td></tr>`;
+const md = (...rows) => `# x\n\n## Projects\n\n<table>${rows.join("")}</table>\n\n## Other\n`;
+const good = [row("a", "alpha", "Tag A", ["X", "Y"]), row("b", "beta", "", ["X", "Y"])];
 const at = (iso) => new Date(iso);
 
 test("missingProjects reports a missing project", () => {
-  assert.deepEqual(missingProjects(md("alpha"), fx), ["beta"]);
-  assert.deepEqual(missingProjects(md("alpha", "beta"), fx), []);
+  assert.deepEqual(missingProjects(md(good[0]), fx), ["beta"]);
+  assert.deepEqual(missingProjects(md(...good), fx), []);
+});
+
+test("missingProjects requires the right link", () => {
+  assert.deepEqual(missingProjects(md(good[0], row("wrong", "beta", "", ["X", "Y"])), fx), ["beta"]);
 });
 
 test("unknownProjects reports a project the portfolio lacks", () => {
-  assert.deepEqual(unknownProjects(md("alpha", "beta", "fake"), fx), ["fake"]);
-  assert.deepEqual(unknownProjects(md("alpha", "beta"), fx), []);
+  assert.deepEqual(unknownProjects(md(...good, row("f", "fake", "", ["X", "Y"])), fx), ["fake"]);
+  assert.deepEqual(unknownProjects(md(...good), fx), []);
+});
+
+test("projectRowProblems: tagline missing", () => {
+  assert.deepEqual(projectRowProblems(md(row("a", "alpha", "Wrong", ["X", "Y"])), fx), ["alpha: tagline"]);
+});
+
+test("projectRowProblems: badge outside the project stack", () => {
+  assert.deepEqual(projectRowProblems(md(row("a", "alpha", "Tag A", ["X", "Nope"])), fx), ["alpha: badge Nope"]);
+});
+
+test("projectRowProblems: badge count", () => {
+  assert.deepEqual(projectRowProblems(md(row("a", "alpha", "Tag A", ["X"])), fx), ["alpha: badge count"]);
+  assert.deepEqual(projectRowProblems(md(...good), fx), []);
+});
+
+test("stackDiff equals core skills per category", () => {
+  const s = (body) => `## Tech Stack\n\n${body}\n`;
+  assert.equal(stackDiff(s('**One**\n\n<img alt="X" />'), fx), null);
+  assert.notEqual(stackDiff(s('**One**\n\n<img alt="X" /> <img alt="Q" />'), fx), null);
+  assert.notEqual(stackDiff(s('**One**\n\n'), fx), null);
+});
+
+test("About Me must equal the verbatim lines", () => {
+  const ok = `## About Me\n\n${expectedAbout(fx).join("\n")}\n\n## Next\n`;
+  assert.deepEqual(aboutLines(ok), ["- **R** · O · 2026-09 to present", "- **D** · I · 2026-09 to 2029-06", "- Cycling"]);
+  assert.notDeepEqual(aboutLines(ok + "").concat("- extra"), expectedAbout(fx));
 });
 
 test("staleFutureClaims flags a past date", () => {
