@@ -1,0 +1,182 @@
+{
+  "source": "https://1r6.dev/api/v1/en",
+  "snapshotDate": "2026-12-05",
+  "projects": [
+    {
+      "slug": "1r6-portfolio",
+      "title": "1r6: This Portfolio",
+      "name": "1r6",
+      "summary": "A full-stack, bilingual portfolio with a database-driven admin dashboard and a terminal/glitch decode hero, built on Next.js, Prisma and PostgreSQL."
+    },
+    {
+      "slug": "repolens",
+      "title": "RepoLens: Polyglot Repo-Intelligence SaaS",
+      "name": "RepoLens",
+      "summary": "A polyglot repo-intelligence SaaS built on Next.js, .NET and Python (FastAPI): multi-tenant codebase analysis with a deterministic health score, scheduled dependency rescans and load testing, running locally under Docker Compose while the LLM layer stays on the roadmap."
+    },
+    {
+      "slug": "apprenticeship-fullstack-system",
+      "title": "Production-grade Full-Stack System (Apprenticeship)",
+      "name": "Production-grade Full-Stack System (Apprenticeship)",
+      "summary": "A production-grade full-stack system with a Next.js admin dashboard, JWT/2FA/API-key auth, Clean Architecture, Docker, OpenAPI and unit testing."
+    },
+    {
+      "slug": "broen",
+      "title": "broen: Rust + Python ML Pipeline",
+      "name": "broen",
+      "summary": "A cross-language machine-learning pipeline in Rust and Python: LightGBM models exported to ONNX, with the Python and Rust inference bundles verified for parity in continuous integration."
+    },
+    {
+      "slug": "formand",
+      "title": "formand: Agent-Orchestration Daemon",
+      "name": "formand",
+      "summary": "A local-first orchestration daemon that supervises Claude Code agents under deterministic policy gates, with a hard structural wall that blocks any autonomous merge to the main branch."
+    }
+  ],
+  "skills": [
+    {
+      "label": "Frontend",
+      "skills": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "shadcn/ui",
+        "HTML",
+        "CSS",
+        "Tailwind CSS",
+        "Angular",
+        "JavaScript",
+        "Accessibility (a11y)",
+        "Vue"
+      ]
+    },
+    {
+      "label": "Backend",
+      "skills": [
+        "ASP.NET Core",
+        "C#",
+        ".NET",
+        "Entity Framework Core",
+        "RESTful API Design",
+        "Python",
+        "Java",
+        "Kotlin",
+        "Spring",
+        "XML/JSON processing",
+        "FastAPI",
+        "Background jobs (ARQ)",
+        "Multi-tenancy"
+      ]
+    },
+    {
+      "label": "Data",
+      "skills": [
+        "PostgreSQL",
+        "SQL",
+        "Data ingestion pipelines",
+        "Redis"
+      ]
+    },
+    {
+      "label": "DevOps",
+      "skills": [
+        "Docker",
+        "Linux",
+        "CI/CD",
+        "Cloud platforms",
+        "Environment-based configuration",
+        "Docker Compose"
+      ]
+    },
+    {
+      "label": "Security",
+      "skills": [
+        "JWT & MFA",
+        "RBAC & API keys",
+        "Secrets management",
+        "Dependency & vulnerability scanning (OSV)"
+      ]
+    },
+    {
+      "label": "Tooling",
+      "skills": [
+        "Git",
+        "GitHub",
+        "Jira"
+      ]
+    },
+    {
+      "label": "Practices",
+      "skills": [
+        "Clean Architecture",
+        "SOLID",
+        "Scrum",
+        "Unit testing",
+        "CQRS",
+        "k6 load testing",
+        "Playwright"
+      ]
+    },
+    {
+      "label": "Machine Learning",
+      "skills": [
+        "LightGBM",
+        "Gradient-boosted trees",
+        "ONNX Runtime",
+        "MLOps",
+        "Feature engineering"
+      ]
+    },
+    {
+      "label": "Systems Programming",
+      "skills": [
+        "Rust",
+        "systemd / daemons",
+        "PTY / terminal automation"
+      ]
+    },
+    {
+      "label": "Agentic Engineering",
+      "skills": [
+        "Agent orchestration",
+        "Multi-agent workflows",
+        "AI-assisted development",
+        "Policy-gated autonomy"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "role": "Student Software Engineer",
+      "org": "Copenhagen Optimization",
+      "startDate": "2026-09-15",
+      "endDate": null
+    },
+    {
+      "role": "Softwaredeveloper Apprentice",
+      "org": "Globeteam",
+      "startDate": "2022-12-01",
+      "endDate": "2025-06-30"
+    },
+    {
+      "role": "Softwaredeveloper Apprentice",
+      "org": "Asseco Denmark",
+      "startDate": "2022-09-01",
+      "endDate": "2022-11-30"
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of Copenhagen",
+      "degree": "BSc, Machine Learning and Data Science",
+      "startDate": "2026-09-01",
+      "endDate": "2029-06-30"
+    },
+    {
+      "institution": "Technical Education Copenhagen",
+      "degree": "EUX Data- and Communications Technician",
+      "startDate": "2019-08-01",
+      "endDate": "2025-06-30"
+    }
+  ]
+}
