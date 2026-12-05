@@ -59,7 +59,7 @@
   </g>
   <g opacity="0">
     <animate attributeName="opacity" begin="3.55s" dur="0.3s" fill="freeze" values="0;1"/>
-    <text x="24" y="232" font-size="14.5" fill="#c9d1d9"><tspan fill="#00ff87">&#187;</tspan> typescript &#183; react &#183; .net &#183; rust <tspan fill="#8b949e">&#8594;</tspan> machine learning (2026)</text>
+    <text x="24" y="232" font-size="14.5" fill="#c9d1d9"><tspan fill="#00ff87">&#187;</tspan> typescript &#183; react &#183; .net <tspan fill="#8b949e">&#8594;</tspan> machine learning (2026)</text>
   </g>
 
   <g opacity="0">
