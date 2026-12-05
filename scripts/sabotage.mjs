@@ -16,6 +16,7 @@ const cases = [
     "export function staleFutureClaims(readme, today = new Date()) {\n  return [];"],
   ["date comparison flipped", C, "<= today", "> today"],
   ["season month ignored", C, "else if (when in SEASON_END)", "else if (false)"],
+  ["season month forced late", C, "SEASON_END[when] - 3", "11"],
 ];
 
 let survived = 0;

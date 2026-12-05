@@ -27,4 +27,6 @@ test("staleFutureClaims ignores a future date", () => {
 test("staleFutureClaims uses the season month", () => {
   // Autumn 2026 has not started on 1 March 2026.
   assert.deepEqual(staleFutureClaims("- Starting a BSc in autumn 2026", at("2026-03-01")), []);
+  // Autumn 2026 has started by 1 October 2026.
+  assert.equal(staleFutureClaims("- Starting in autumn 2026", at("2026-10-01")).length, 1);
 });
