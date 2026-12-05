@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  aboutLines, expectedAbout, missingProjects, projectRowProblems,
+  aboutLines, badgeLabelMismatches, expectedAbout, missingProjects, projectRowProblems,
   stackDiff, staleFutureClaims, unknownProjects,
 } from "../scripts/readme-checks.mjs";
 
@@ -39,6 +39,11 @@ test("unknownProjects reports a project the portfolio lacks", () => {
   assert.deepEqual(unknownProjects(md(...good), fx), []);
 });
 
+test("unknownProjects needs slug and name to match", () => {
+  assert.deepEqual(unknownProjects(md(row("a", "other", "Tag A", ["X", "Y"])), fx), ["other"]);
+  assert.deepEqual(unknownProjects(md(row("z", "alpha", "Tag A", ["X", "Y"])), fx), ["alpha"]);
+});
+
 test("projectRowProblems: tagline missing", () => {
   assert.deepEqual(projectRowProblems(md(row("a", "alpha", "Wrong", ["X", "Y"])), fx), ["alpha: tagline"]);
 });
@@ -49,6 +54,7 @@ test("projectRowProblems: badge outside the project stack", () => {
 
 test("projectRowProblems: badge count", () => {
   assert.deepEqual(projectRowProblems(md(row("a", "alpha", "Tag A", ["X"])), fx), ["alpha: badge count"]);
+  assert.deepEqual(projectRowProblems(md(row("a", "alpha", "Tag A", ["X", "Y", "Z", "X", "Y"])), fx), ["alpha: badge count"]);
   assert.deepEqual(projectRowProblems(md(...good), fx), []);
 });
 
@@ -78,4 +84,11 @@ test("staleFutureClaims uses the season month", () => {
   assert.deepEqual(staleFutureClaims("- Starting a BSc in autumn 2026", at("2026-03-01")), []);
   // Autumn 2026 has started by 1 October 2026.
   assert.equal(staleFutureClaims("- Starting in autumn 2026", at("2026-10-01")).length, 1);
+});
+
+test("badgeLabelMismatches compares the decoded label to alt", () => {
+  const img = (path, alt) => `<img src="https://img.shields.io/badge/${path}?style=flat" alt="${alt}" />`;
+  assert.deepEqual(badgeLabelMismatches(img("C%23-512BD4", "C#") + img("k6_load_testing-7D64FF", "k6 load testing")
+    + img("systemd_%2F_daemons-30363D", "systemd / daemons") + img("a--b__c-000000", "a-b_c")), []);
+  assert.deepEqual(badgeLabelMismatches(img("Pythn-3776AB", "Python")), ["Python != Pythn"]);
 });
