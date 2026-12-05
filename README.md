@@ -16,13 +16,28 @@
 
 ## About Me
 
-- Currently building **Broen** - a cross-border apartment price intelligence system (LightGBM → ONNX → Rust/Axum serving)
-- Also building **Formand** - a personal agentic system that orchestrates coding agents around the clock
-- Starting a **BSc in Machine Learning** in autumn 2026
+- **Student Software Engineer** · Copenhagen Optimization · 2026-09 to present
+- **BSc, Machine Learning and Data Science** · University of Copenhagen · 2026-09 to 2029-06
 - Full-stack background: TypeScript, React, ASP.NET Core & Clean Architecture
 - Deep-diving into ML engineering: temporal backtesting, model serving, drift monitoring
 - Former elite-level cyclist - I bring the same discipline to shipping software
 - Fun fact: learning Mandarin on the side 中文很有意思
+
+<br/>
+
+## Projects
+
+```console
+lukas@1r6:~$ ls ~/projects
+```
+
+- **1r6** - A full-stack, bilingual portfolio with a database-driven admin dashboard and a terminal/glitch decode hero, built on Next.js, Prisma and PostgreSQL.
+- **RepoLens** - A polyglot repo-intelligence SaaS built on Next.js, .NET and Python (FastAPI): multi-tenant codebase analysis with a deterministic health score, scheduled dependency rescans and load testing, running locally under Docker Compose while the LLM layer stays on the roadmap.
+- **Production-grade Full-Stack System (Apprenticeship)** - A production-grade full-stack system with a Next.js admin dashboard, JWT/2FA/API-key auth, Clean Architecture, Docker, OpenAPI and unit testing.
+- **broen** - A cross-language machine-learning pipeline in Rust and Python: LightGBM models exported to ONNX, with the Python and Rust inference bundles verified for parity in continuous integration.
+- **formand** - A local-first orchestration daemon that supervises Claude Code agents under deterministic policy gates, with a hard structural wall that blocks any autonomous merge to the main branch.
+
+Full write-ups at [1r6.dev/projects](https://1r6.dev/projects).
 
 <br/>
 
