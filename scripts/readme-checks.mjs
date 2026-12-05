@@ -95,3 +95,23 @@ export function staleFutureClaims(readme, today = new Date()) {
   }
   return [...new Set(out)];
 }
+
+/** Decode a shields.io static badge label from its URL path. */
+export function shieldsLabel(src) {
+  const m = src.match(/img\.shields\.io\/badge\/([^?"]*)/);
+  if (!m) return null;
+  const parts = m[1].match(/^((?:[^-]|--)*)-([^-]+)$/);
+  if (!parts) return null;
+  return decodeURIComponent(parts[1])
+    .replace(/__/g, "\0").replace(/_/g, " ").replace(/\0/g, "_").replace(/--/g, "-");
+}
+
+/** shields.io badges whose rendered label differs from their alt text. */
+export function badgeLabelMismatches(readme) {
+  const out = [];
+  for (const m of readme.matchAll(/<img src="([^"]*img\.shields\.io\/badge\/[^"]*)" alt="([^"]*)"/g)) {
+    const label = shieldsLabel(m[1]);
+    if (label !== m[2]) out.push(`${m[2]} != ${label}`);
+  }
+  return out;
+}

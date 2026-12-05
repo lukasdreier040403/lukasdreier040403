@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  aboutLines, expectedAbout, missingProjects, projectRowProblems,
+  aboutLines, badgeLabelMismatches, expectedAbout, missingProjects, projectRowProblems,
   stackDiff, staleFutureClaims, unknownProjects,
 } from "../scripts/readme-checks.mjs";
 
@@ -35,4 +35,8 @@ test("the README has no future-tense claim about a past date", () => {
 
 test("full write-ups link is kept", () => {
   assert.ok(readme.includes("(https://1r6.dev/projects)"));
+});
+
+test("every shields badge label equals its alt text", () => {
+  assert.deepEqual(badgeLabelMismatches(readme), []);
 });

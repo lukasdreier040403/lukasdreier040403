@@ -16,7 +16,10 @@ const [projects, skills, experience, education] = await Promise.all(
 const about = await (await fetch("https://1r6.dev/about")).text();
 const interests = [...about.matchAll(/\\"className\\":\\"tag\\",\\"children\\":\\"([^\\"]*)/g)]
   .map((m) => m[1].trim());
-if (!interests.length) throw new Error("no interest tags found on /about");
+if (!interests.length) {
+  console.error("snapshot failed: no interest tags found on https://1r6.dev/about (page markup changed?)");
+  process.exit(1);
+}
 
 const snapshot = {
   source: BASE,
