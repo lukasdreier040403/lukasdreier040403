@@ -1,4 +1,4 @@
-// Pure checks so the test and the sabotage script share one implementation.
+// Pure checks shared by test/readme.test.mjs and scripts/sabotage.mjs.
 
 /** Bold names in the "## Projects" section list, e.g. "- **broen** - ...". */
 export function readmeProjectNames(readme) {

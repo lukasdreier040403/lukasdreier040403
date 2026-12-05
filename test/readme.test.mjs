@@ -15,7 +15,7 @@ test("the README names no project the portfolio lacks", () => {
 });
 
 test("the README has no future-tense claim about a past date", () => {
-  assert.deepEqual(staleFutureClaims(readme), []);
+  assert.deepEqual(staleFutureClaims(readme, new Date(fixture.snapshotDate)), []);
 });
 
 test("project one-liners match the portfolio summaries", () => {
