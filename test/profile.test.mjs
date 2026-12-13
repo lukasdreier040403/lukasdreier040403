@@ -75,7 +75,7 @@ test("the original favicon and illustrations accompany their subjects", () => {
 // Public routes come from the portfolio snapshot, not the prototype's filenames.
 test("the introduction and featured work use sourced copy and public case links", () => {
   assert.ok(intro.includes("Software developer in Copenhagen"));
-  assert.ok(intro.includes("I help build Better Airport at Copenhagen Optimization. I also support the people who use it."));
+  assert.ok(intro.includes("At Copenhagen Optimization, I help build Better Airport and support the people who use it."));
   for (const [slug, title, summary] of [
     ["apprenticeship-fullstack-system", "Motorbay", "Car details from a Danish number plate."],
     ["1r6-portfolio", "1r6.dev", "My portfolio in English and Danish."],

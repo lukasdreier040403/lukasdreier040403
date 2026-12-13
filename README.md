@@ -2,7 +2,7 @@
 
 **Software developer in Copenhagen**
 
-I help build Better Airport at Copenhagen Optimization. I also support the people who use it.
+At Copenhagen Optimization, I help build Better Airport and support the people who use it.
 
 [Visit 1r6.dev](https://1r6.dev) · [contact@1r6.dev](mailto:contact@1r6.dev) · [LinkedIn](https://www.linkedin.com/in/lukas-ryborg-dreier-79335a1b0/)
 
