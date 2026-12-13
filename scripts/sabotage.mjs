@@ -2,48 +2,36 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 
-const R = "README.md", C = "scripts/readme-checks.mjs", H = "assets/header.svg", P = "assets/projects.svg";
+const R = "README.md", C = "scripts/readme-checks.mjs", H = "assets/header.svg";
 const cases = [
-  // The complete project catalogue, CORE skills and dated facts still match the public snapshot.
-  ["remove project row broen", R, /^- \*\*\[broen\].*\n/m, ""],
-  ["duplicate project", R, /^- \*\*\[broen\].*$/m, "$&\n$&"],
-  ["add fake project", R, "## Projects\n", "$&\n- **[Skynet](https://1r6.dev/projects/skynet)** · x, y\n"],
-  ["drop catalogue emphasis", R, "- **[broen](https://1r6.dev/projects/broen)**", "- [broen](https://1r6.dev/projects/broen)"],
-  ["wrong project link", R, "projects/broen)", "projects/bron)"],
-  ["wrong project name", R, "[broen]", "[bron]"],
-  ["reword project tagline", R, "Rust + Python ML Pipeline", "Rust ML Pipeline"],
-  ["foreign tool in project row", R, "Python, LightGBM", "Python, Kubernetes"],
-  ["repeat a project tool", R, "Python, LightGBM", "Python, Python"],
-  ["too few tools", R, "Python, LightGBM, Rust, ONNX Runtime", "Python"],
-  ["too many tools", R, "Rust, ONNX Runtime", "Rust, ONNX Runtime, MLOps"],
-  ["non-core skill", R, "**DevOps** · Docker", "$&, Vue"],
-  ["missing core skill", R, ", Scrum", ""],
+  // Protect the short profile against accidental reintroduction of project sections.
+  ["restore selected projects", R, "## About Me", "## Selected projects\n\n$&"],
+  ["restore hidden details", R, "## About Me", "<details><summary>More</summary>Info</details>\n\n$&"],
+  ["append hidden stack", R, /\n$/, "\n<details><summary>Tech Stack</summary>Tools</details>\n"],
+  ["restore project image", R, "## About Me", "![Projects](assets/projects.svg)\n\n$&"],
+  ["restore featured link", R, "## About Me", "[Motorbay](https://1r6.dev/projects/apprenticeship-fullstack-system)\n\n$&"],
   ["extra About Me line", R, "- Road cycling", "- An unsupported claim\n- Road cycling"],
   ["reworded About Me line", R, "2 years at elite level", "5 years at elite level"],
   ["stale claim", R, "## About Me", "Starting a BSc in autumn 2026.\n\n$&"],
-  ["drop full write-ups link", R, "[All projects](https://1r6.dev/projects)", "All projects"],
 
   // Functional links, local graphics, accessible alternatives and Throughline identity.
+  ["lose visit link", R, "[Visit 1r6.dev](https://1r6.dev)", "1r6.dev"],
   ["wrong name alternative", R, "![Lukas Ryborg Dreier]", "![Lukas]"],
-  ["empty project alternative", R, "![Explore all projects on 1r6.dev]", "![]"],
   ["missing mail link", R, "[contact@1r6.dev](mailto:contact@1r6.dev)", "Email"],
-  ["wrong contact page", R, "[Contact](https://1r6.dev/contact)", "[Contact](https://1r6.dev)"],
   ["wrong LinkedIn address", R, "lukas-ryborg-dreier-", "other-"],
-  ["unlisted project outside catalogue", R, "## About Me", "[Extra](https://1r6.dev/projects/missing)\n\n$&"],
   ["remote profile image", R, "assets/header.svg", "https://example.invalid/header.svg"],
   ["tracking pixel", R, "## About Me", '<img src="https://example.invalid/pixel">\n$&'],
   ["reference badge", R, "## About Me", "![views][counter]\n\n[counter]: https://example.invalid/views\n\n$&"],
   ["SVG script", H, "</svg>", "<script/>$&"],
   ["SVG event", H, "<svg ", '<svg onload="alert(1)" '],
-  ["SVG remote reference", P, 'href="#wheel"', 'href="https://example.invalid/wheel"'],
-  ["dangling local reference", P, 'href="#wheel"', 'href="#missing"'],
+  ["SVG remote reference", H, 'href="#wheel"', 'href="https://example.invalid/wheel"'],
+  ["dangling local reference", H, 'href="#wheel"', 'href="#missing"'],
   ["missing viewBox", H, / viewBox="[^"]*"/, ""],
-  ["remove white paper", P, 'fill="#FFFFFF"', 'fill="none"'],
+  ["remove white paper", H, 'fill="#FFFFFF"', 'fill="none"'],
   ["lose an initial", H, '<path fill="#CF2F14"', '<path fill="#111111"'],
   ["alter the source mark", H, 'id="mark" fill="#CF2F14" d="M12', 'id="mark" fill="#CF2F14" d="M18'],
-  ["missing drawing", P, 'id="motorbay"', 'id="missing"'],
+  ["missing drawing", H, 'id="bike"', 'id="missing"'],
   ["invent a role", R, "help build Better Airport", "own Better Airport"],
-  ["link Motorbay to the portfolio", R, "projects/apprenticeship-fullstack-system", "projects/1r6-portfolio"],
 
   // Mutate the checkers too. A permanently green helper must not pass its unit tests.
   ["missingProjects returns []", C, "export function missingProjects(readme, fixture) {", "$&\n  return [];"],
