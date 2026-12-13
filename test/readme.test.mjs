@@ -7,6 +7,9 @@ const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/portfolio.json", import.meta.url), "utf8"));
 
 test("About Me is the only section and the profile has no projects or tool list", () => {
+  const lines = readme.split(/\r?\n/).filter((line) => line.trim());
+  assert.equal(lines.indexOf("## About Me"), 4, "Only the header, role, introduction and links precede About Me");
+  assert.deepEqual(lines.slice(5), expectedAbout(fixture));
   assert.deepEqual(readme.match(/^#+ .+$/gm), ["## About Me"]);
   assert.doesNotMatch(readme, /\bprojects?\b|tech stack|assets\/projects\.svg/i);
 });

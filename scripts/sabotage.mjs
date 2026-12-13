@@ -6,6 +6,7 @@ const R = "README.md", C = "scripts/readme-checks.mjs", H = "assets/header.svg";
 const cases = [
   // Protect the short profile against accidental reintroduction of project sections.
   ["restore selected projects", R, "## About Me", "## Selected projects\n\n$&"],
+  ["restore visible tooling row", R, "## About Me", "**Tooling** · Git, GitHub\n\n$&"],
   ["restore hidden details", R, "## About Me", "<details><summary>More</summary>Info</details>\n\n$&"],
   ["append hidden stack", R, /\n$/, "\n<details><summary>Tech Stack</summary>Tools</details>\n"],
   ["restore project image", R, "## About Me", "![Projects](assets/projects.svg)\n\n$&"],
