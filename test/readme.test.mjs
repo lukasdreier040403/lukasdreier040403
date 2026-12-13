@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  aboutLines, expectedAbout, missingProjects, projectRowProblems, readmeProjects,
+  aboutLines, expectedAbout, missingProjects, projectRowProblems, readmeProjects, section,
   stackDiff, staleFutureClaims, unknownProjects,
 } from "../scripts/readme-checks.mjs";
 
@@ -39,4 +39,11 @@ test("full write-ups link is kept outside the illustration and disclosure", () =
 
 test("each project has exactly one entry in the project catalogue", () => {
   assert.equal(readmeProjects(readme).length, fixture.projects.length);
+});
+
+test("catalogue links stand out even if GitHub link underlines are off", () => {
+  const catalogue = section(readme, "Projects");
+  for (const { name, slug } of fixture.projects) {
+    assert.ok(catalogue.includes(`- **[${name}](https://1r6.dev/projects/${slug})** · `), `Missing emphasis for ${name}`);
+  }
 });

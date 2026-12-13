@@ -11,7 +11,7 @@ const PROJ = /^- \[([^\]]+)\]\(https:\/\/1r6\.dev\/projects\/([\w-]+)\)$/;
 export function readmeProjects(readme) {
   return section(readme, "Projects").trim().split(/\r?\n/).filter(Boolean).map((row) => {
     const [link, ...fields] = row.split(" · ");
-    const [, name, slug] = link.match(PROJ) ?? [];
+    const [, name, slug] = link.replace(/^- \*\*(.+)\*\*$/, "- $1").match(PROJ) ?? [];
     const tools = fields.pop()?.split(", ") ?? [];
     return { slug, name, tagline: fields.join(" · ") || null, tools };
   });

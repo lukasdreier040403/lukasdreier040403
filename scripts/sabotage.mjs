@@ -5,9 +5,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 const R = "README.md", C = "scripts/readme-checks.mjs", H = "assets/header.svg", P = "assets/projects.svg";
 const cases = [
   // The complete project catalogue, CORE skills and dated facts still match the public snapshot.
-  ["remove project row broen", R, /^- \[broen\].*\n/m, ""],
-  ["duplicate project", R, /^- \[broen\].*$/m, "$&\n$&"],
-  ["add fake project", R, "## Projects\n", "$&\n- [Skynet](https://1r6.dev/projects/skynet) · x, y\n"],
+  ["remove project row broen", R, /^- \*\*\[broen\].*\n/m, ""],
+  ["duplicate project", R, /^- \*\*\[broen\].*$/m, "$&\n$&"],
+  ["add fake project", R, "## Projects\n", "$&\n- **[Skynet](https://1r6.dev/projects/skynet)** · x, y\n"],
+  ["drop catalogue emphasis", R, "- **[broen](https://1r6.dev/projects/broen)**", "- [broen](https://1r6.dev/projects/broen)"],
   ["wrong project link", R, "projects/broen)", "projects/bron)"],
   ["wrong project name", R, "[broen]", "[bron]"],
   ["reword project tagline", R, "Rust + Python ML Pipeline", "Rust ML Pipeline"],

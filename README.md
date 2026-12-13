@@ -27,11 +27,11 @@ I help build Better Airport at Copenhagen Optimization. I also support the peopl
 
 ## Projects
 
-- [Production-grade Full-Stack System (Apprenticeship)](https://1r6.dev/projects/apprenticeship-fullstack-system) · ASP.NET Core, Docker, C#, .NET
-- [1r6](https://1r6.dev/projects/1r6-portfolio) · This Portfolio · Next.js, Docker, React, TypeScript
-- [RepoLens](https://1r6.dev/projects/repolens) · Polyglot Repo-Intelligence SaaS · Next.js, .NET, k6 load testing, FastAPI
-- [broen](https://1r6.dev/projects/broen) · Rust + Python ML Pipeline · Python, LightGBM, Rust, ONNX Runtime
-- [formand](https://1r6.dev/projects/formand) · Agent-Orchestration Daemon · Agent orchestration, Rust, systemd / daemons, PTY / terminal automation
+- **[Production-grade Full-Stack System (Apprenticeship)](https://1r6.dev/projects/apprenticeship-fullstack-system)** · ASP.NET Core, Docker, C#, .NET
+- **[1r6](https://1r6.dev/projects/1r6-portfolio)** · This Portfolio · Next.js, Docker, React, TypeScript
+- **[RepoLens](https://1r6.dev/projects/repolens)** · Polyglot Repo-Intelligence SaaS · Next.js, .NET, k6 load testing, FastAPI
+- **[broen](https://1r6.dev/projects/broen)** · Rust + Python ML Pipeline · Python, LightGBM, Rust, ONNX Runtime
+- **[formand](https://1r6.dev/projects/formand)** · Agent-Orchestration Daemon · Agent orchestration, Rust, systemd / daemons, PTY / terminal automation
 
 ## Tech Stack
 
