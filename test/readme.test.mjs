@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  aboutLines, badgeLabelMismatches, expectedAbout, missingProjects, projectRowProblems,
+  aboutLines, expectedAbout, missingProjects, projectRowProblems, readmeProjects,
   stackDiff, staleFutureClaims, unknownProjects,
 } from "../scripts/readme-checks.mjs";
 
@@ -17,11 +17,11 @@ test("the README names no project the portfolio lacks", () => {
   assert.deepEqual(unknownProjects(readme, fixture), []);
 });
 
-test("project rows carry the site tagline and 2 to 4 own stack badges", () => {
+test("project rows carry the site tagline and 2 to 4 distinct tools from that project", () => {
   assert.deepEqual(projectRowProblems(readme, fixture), []);
 });
 
-test("Tech Stack badges equal the portfolio core skills", () => {
+test("Tech Stack categories equal the portfolio core skills", () => {
   assert.equal(stackDiff(readme, fixture), null);
 });
 
@@ -33,10 +33,10 @@ test("the README has no future-tense claim about a past date", () => {
   assert.deepEqual(staleFutureClaims(readme, new Date(fixture.snapshotDate)), []);
 });
 
-test("full write-ups link is kept", () => {
-  assert.ok(readme.includes("(https://1r6.dev/projects)"));
+test("full write-ups link is kept outside the illustration and disclosure", () => {
+  assert.ok(readme.split("<details>")[0].includes("[All projects](https://1r6.dev/projects)"));
 });
 
-test("every shields badge label equals its alt text", () => {
-  assert.deepEqual(badgeLabelMismatches(readme), []);
+test("each project has exactly one entry in the project catalogue", () => {
+  assert.equal(readmeProjects(readme).length, fixture.projects.length);
 });

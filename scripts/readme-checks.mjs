@@ -5,14 +5,15 @@ export function section(readme, title) {
   return readme.match(re)?.[1] ?? "";
 }
 
-const PROJ = /<a href="https:\/\/1r6\.dev\/projects\/([^"]+)"><b>(.+?)<\/b><\/a>/;
+const PROJ = /^- \[([^\]]+)\]\(https:\/\/1r6\.dev\/projects\/([\w-]+)\)$/;
 
-/** Rows of the Projects table: slug, name, and the badge alts in that row. */
+/** Each project is a link, optional site tagline, then its tools. Keep malformed rows visible. */
 export function readmeProjects(readme) {
-  return section(readme, "Projects").split("<tr>").slice(1).map((row) => {
-    const m = row.match(PROJ) ?? [];
-    const alts = [...row.matchAll(/<img [^>]*alt="([^"]*)"/g)].map((x) => x[1]);
-    return { slug: m[1], name: m[2], row, badges: alts };
+  return section(readme, "Projects").trim().split(/\r?\n/).filter(Boolean).map((row) => {
+    const [link, ...fields] = row.split(" · ");
+    const [, name, slug] = link.match(PROJ) ?? [];
+    const tools = fields.pop()?.split(", ") ?? [];
+    return { slug, name, tagline: fields.join(" · ") || null, tools };
   });
 }
 
@@ -31,29 +32,30 @@ export function unknownProjects(readme, fixture) {
     .map((r) => r.name ?? r.slug ?? "(row without project link)");
 }
 
-/** Projects whose row lacks the tagline or has badges outside its stack. */
+/** Keep the same 2 to 4 tools per project, without third-party images. */
 export function projectRowProblems(readme, fixture) {
   const out = [];
   for (const r of readmeProjects(readme)) {
     const p = fixture.projects.find((x) => x.slug === r.slug);
     if (!p) continue;
-    if (p.tagline && !r.row.includes(`<td>${p.tagline}</td>`)) out.push(`${p.name}: tagline`);
-    if (r.badges.length < 2 || r.badges.length > 4) out.push(`${p.name}: badge count`);
-    for (const b of r.badges) if (!p.skills.includes(b)) out.push(`${p.name}: badge ${b}`);
+    if (r.tagline !== p.tagline) out.push(`${p.name}: tagline`);
+    if (r.tools.length < 2 || r.tools.length > 4 || new Set(r.tools).size !== r.tools.length) out.push(`${p.name}: tool count`);
+    for (const tool of r.tools) if (!p.skills.includes(tool)) out.push(`${p.name}: tool ${tool}`);
   }
   return out;
 }
 
-/** Tech Stack badges must equal the portfolio's CORE skills, per category. */
+/** Text lists must still equal the portfolio's CORE skills, per category. */
 export function stackDiff(readme, fixture) {
   const sec = section(readme, "Tech Stack");
-  const got = {};
-  for (const part of sec.split(/^\*\*(.+?)\*\*\s*$/m).slice(1).reduce((a, x, i, arr) => (i % 2 ? a : [...a, [x, arr[i + 1]]]), []))
-    got[part[0]] = [...part[1].matchAll(/alt="([^"]*)"/g)].map((x) => x[1]);
-  const want = {};
+  const got = sec.trim().split(/\r?\n/).filter((line) => line && line !== "</details>").map((line) => {
+    const [, label, skills] = line.match(/^\*\*(.+?)\*\* · (.+)$/) ?? [];
+    return [label, skills?.split(", ")];
+  });
+  const want = [];
   for (const g of fixture.skills) {
     const core = g.skills.filter((s) => s.level === "CORE").map((s) => s.name);
-    if (core.length) want[g.label] = core;
+    if (core.length) want.push([g.label, core]);
   }
   return JSON.stringify(got) === JSON.stringify(want) ? null : { got, want };
 }
@@ -94,24 +96,4 @@ export function staleFutureClaims(readme, today = new Date()) {
     }
   }
   return [...new Set(out)];
-}
-
-/** Decode a shields.io static badge label from its URL path. */
-export function shieldsLabel(src) {
-  const m = src.match(/img\.shields\.io\/badge\/([^?"]*)/);
-  if (!m) return null;
-  const parts = m[1].match(/^((?:[^-]|--)*)-([^-]+)$/);
-  if (!parts) return null;
-  return decodeURIComponent(parts[1])
-    .replace(/__/g, "\0").replace(/_/g, " ").replace(/\0/g, "_").replace(/--/g, "-");
-}
-
-/** shields.io badges whose rendered label differs from their alt text. */
-export function badgeLabelMismatches(readme) {
-  const out = [];
-  for (const m of readme.matchAll(/<img src="([^"]*img\.shields\.io\/badge\/[^"]*)" alt="([^"]*)"/g)) {
-    const label = shieldsLabel(m[1]);
-    if (label !== m[2]) out.push(`${m[2]} != ${label}`);
-  }
-  return out;
 }

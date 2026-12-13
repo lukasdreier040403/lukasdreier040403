@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  aboutLines, badgeLabelMismatches, expectedAbout, missingProjects, projectRowProblems,
+  aboutLines, expectedAbout, missingProjects, projectRowProblems,
   stackDiff, staleFutureClaims, unknownProjects,
 } from "../scripts/readme-checks.mjs";
 
 const fx = {
   projects: [
-    { slug: "a", name: "alpha", tagline: "Tag A", skills: ["X", "Y", "Z"] },
+    { slug: "a", name: "alpha", tagline: "Tag A", skills: ["X", "Y", "Z", "V", "W"] },
     { slug: "b", name: "beta", tagline: null, skills: ["X", "Y"] },
   ],
   skills: [
@@ -18,10 +18,9 @@ const fx = {
   education: [{ degree: "D", institution: "I", startDate: "2026-09-01", endDate: "2029-06-30" }],
   interests: ["Cycling"],
 };
-const row = (slug, name, tag, badges) =>
-  `<tr><td><a href="https://1r6.dev/projects/${slug}"><b>${name}</b></a></td><td>${tag}</td>` +
-  `<td>${badges.map((b) => `<img src="s" alt="${b}" />`).join(" ")}</td></tr>`;
-const md = (...rows) => `# x\n\n## Projects\n\n<table>${rows.join("")}</table>\n\n## Other\n`;
+const row = (slug, name, tag, tools) =>
+  `- [${name}](https://1r6.dev/projects/${slug})${tag ? ` · ${tag}` : ""} · ${tools.join(", ")}`;
+const md = (...rows) => `# x\n\n## Projects\n\n${rows.join("\n")}\n\n## Other\n`;
 const good = [row("a", "alpha", "Tag A", ["X", "Y"]), row("b", "beta", "", ["X", "Y"])];
 const at = (iso) => new Date(iso);
 
@@ -48,21 +47,26 @@ test("projectRowProblems: tagline missing", () => {
   assert.deepEqual(projectRowProblems(md(row("a", "alpha", "Wrong", ["X", "Y"])), fx), ["alpha: tagline"]);
 });
 
-test("projectRowProblems: badge outside the project stack", () => {
-  assert.deepEqual(projectRowProblems(md(row("a", "alpha", "Tag A", ["X", "Nope"])), fx), ["alpha: badge Nope"]);
+test("projectRowProblems: tool outside the project stack", () => {
+  assert.deepEqual(projectRowProblems(md(row("a", "alpha", "Tag A", ["X", "Nope"])), fx), ["alpha: tool Nope"]);
 });
 
-test("projectRowProblems: badge count", () => {
-  assert.deepEqual(projectRowProblems(md(row("a", "alpha", "Tag A", ["X"])), fx), ["alpha: badge count"]);
-  assert.deepEqual(projectRowProblems(md(row("a", "alpha", "Tag A", ["X", "Y", "Z", "X", "Y"])), fx), ["alpha: badge count"]);
+test("projectRowProblems: tool count", () => {
+  assert.deepEqual(projectRowProblems(md(row("a", "alpha", "Tag A", ["X"])), fx), ["alpha: tool count"]);
+  assert.deepEqual(projectRowProblems(md(row("a", "alpha", "Tag A", ["X", "Y", "Z", "V", "W"])), fx), ["alpha: tool count"]);
+  assert.deepEqual(projectRowProblems(md(row("a", "alpha", "Tag A", ["X", "X"])), fx), ["alpha: tool count"]);
   assert.deepEqual(projectRowProblems(md(...good), fx), []);
+});
+
+test("unknownProjects reports malformed links rather than skipping a row", () => {
+  assert.deepEqual(unknownProjects(md("- [fake](https://other.invalid) · X, Y"), fx), ["(row without project link)"]);
 });
 
 test("stackDiff equals core skills per category", () => {
   const s = (body) => `## Tech Stack\n\n${body}\n`;
-  assert.equal(stackDiff(s('**One**\n\n<img alt="X" />'), fx), null);
-  assert.notEqual(stackDiff(s('**One**\n\n<img alt="X" /> <img alt="Q" />'), fx), null);
-  assert.notEqual(stackDiff(s('**One**\n\n'), fx), null);
+  assert.equal(stackDiff(s('**One** · X'), fx), null);
+  assert.notEqual(stackDiff(s('**One** · X, Q'), fx), null);
+  assert.notEqual(stackDiff(s('**One** · '), fx), null);
 });
 
 test("About Me must equal the verbatim lines", () => {
@@ -84,11 +88,4 @@ test("staleFutureClaims uses the season month", () => {
   assert.deepEqual(staleFutureClaims("- Starting a BSc in autumn 2026", at("2026-03-01")), []);
   // Autumn 2026 has started by 1 October 2026.
   assert.equal(staleFutureClaims("- Starting in autumn 2026", at("2026-10-01")).length, 1);
-});
-
-test("badgeLabelMismatches compares the decoded label to alt", () => {
-  const img = (path, alt) => `<img src="https://img.shields.io/badge/${path}?style=flat" alt="${alt}" />`;
-  assert.deepEqual(badgeLabelMismatches(img("C%23-512BD4", "C#") + img("k6_load_testing-7D64FF", "k6 load testing")
-    + img("systemd_%2F_daemons-30363D", "systemd / daemons") + img("a--b__c-000000", "a-b_c")), []);
-  assert.deepEqual(badgeLabelMismatches(img("Pythn-3776AB", "Python")), ["Python != Pythn"]);
 });

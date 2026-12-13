@@ -1,63 +1,99 @@
-// Apply each sabotage, run node --test, print DETECTED or SURVIVED, restore.
-import { readFileSync, writeFileSync } from "node:fs";
+// Run on a clean copy. Never count a broken baseline, crash or syntax error as a detection.
 import { spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
 
-const R = "README.md", C = "scripts/readme-checks.mjs";
+const R = "README.md", C = "scripts/readme-checks.mjs", H = "assets/header.svg", P = "assets/projects.svg";
 const cases = [
-  // README sabotages
-  ["remove project row broen", R, /  <tr>\n    <td><a href="https:\/\/1r6\.dev\/projects\/broen">[\s\S]*?<\/tr>\n/, ""],
-  ["add fake project row", R, "</table>",
-    '  <tr><td><a href="https://1r6.dev/projects/skynet"><b>Skynet</b></a></td><td>x</td><td></td></tr>\n</table>'],
-  ["wrong project link", R, "projects/broen\"", "projects/bron\""],
-  ["reword project tagline", R, "<td>Rust + Python ML Pipeline</td>", "<td>Rust ML Pipeline</td>"],
-  ["foreign badge in project row", R, 'alt="LightGBM" />', 'alt="LightGBM" /> <img src="x" alt="Kubernetes" />'],
-  ["non-core badge in Tech Stack", R, 'alt="Docker" />\n\n**Tooling**', 'alt="Docker" /> <img src="x" alt="Vue" />\n\n**Tooling**'],
-  ["core badge dropped from Tech Stack", R, / <img src="[^"]*for-the-badge[^"]*" alt="Scrum" \/>/, ""],
-  ["extra About Me line", R, "- Road cycling (incl. 2 years at elite level)\n",
-    "- Road cycling (incl. 2 years at elite level)\n- Fun fact: learning Mandarin on the side\n"],
-  ["reworded About Me line", R, "- Road cycling (incl. 2 years at elite level)", "- Former elite-level cyclist"],
-  ["reintroduce stale claim", R, /^Full write-ups/m, "Starting a BSc in autumn 2026.\n\nFull write-ups"],
-  ["drop full write-ups link", R, "[1r6.dev/projects](https://1r6.dev/projects)", "1r6.dev/projects"],
-  ["shields label changed, alt kept", R, "badge/Python-3776AB", "badge/Pythn-3776AB"],
-  // checker sabotages
-  ["missingProjects returns []", C, "export function missingProjects(readme, fixture) {",
-    "export function missingProjects(readme, fixture) {\n  return [];"],
+  // The complete project catalogue, CORE skills and dated facts still match the public snapshot.
+  ["remove project row broen", R, /^- \[broen\].*\n/m, ""],
+  ["duplicate project", R, /^- \[broen\].*$/m, "$&\n$&"],
+  ["add fake project", R, "## Projects\n", "$&\n- [Skynet](https://1r6.dev/projects/skynet) · x, y\n"],
+  ["wrong project link", R, "projects/broen)", "projects/bron)"],
+  ["wrong project name", R, "[broen]", "[bron]"],
+  ["reword project tagline", R, "Rust + Python ML Pipeline", "Rust ML Pipeline"],
+  ["foreign tool in project row", R, "Python, LightGBM", "Python, Kubernetes"],
+  ["repeat a project tool", R, "Python, LightGBM", "Python, Python"],
+  ["too few tools", R, "Python, LightGBM, Rust, ONNX Runtime", "Python"],
+  ["too many tools", R, "Rust, ONNX Runtime", "Rust, ONNX Runtime, MLOps"],
+  ["non-core skill", R, "**DevOps** · Docker", "$&, Vue"],
+  ["missing core skill", R, ", Scrum", ""],
+  ["extra About Me line", R, "- Road cycling", "- An unsupported claim\n- Road cycling"],
+  ["reworded About Me line", R, "2 years at elite level", "5 years at elite level"],
+  ["stale claim", R, "## About Me", "Starting a BSc in autumn 2026.\n\n$&"],
+  ["drop full write-ups link", R, "[All projects](https://1r6.dev/projects)", "All projects"],
+
+  // Functional links, local graphics, accessible alternatives and Throughline identity.
+  ["wrong name alternative", R, "![Lukas Ryborg Dreier]", "![Lukas]"],
+  ["empty project alternative", R, "![Explore all projects on 1r6.dev]", "![]"],
+  ["missing mail link", R, "[contact@1r6.dev](mailto:contact@1r6.dev)", "Email"],
+  ["wrong contact page", R, "[Contact](https://1r6.dev/contact)", "[Contact](https://1r6.dev)"],
+  ["wrong LinkedIn address", R, "lukas-ryborg-dreier-", "other-"],
+  ["unlisted project outside catalogue", R, "## About Me", "[Extra](https://1r6.dev/projects/missing)\n\n$&"],
+  ["remote profile image", R, "assets/header.svg", "https://example.invalid/header.svg"],
+  ["tracking pixel", R, "## About Me", '<img src="https://example.invalid/pixel">\n$&'],
+  ["reference badge", R, "## About Me", "![views][counter]\n\n[counter]: https://example.invalid/views\n\n$&"],
+  ["SVG script", H, "</svg>", "<script/>$&"],
+  ["SVG event", H, "<svg ", '<svg onload="alert(1)" '],
+  ["SVG remote reference", P, 'href="#wheel"', 'href="https://example.invalid/wheel"'],
+  ["dangling local reference", P, 'href="#wheel"', 'href="#missing"'],
+  ["missing viewBox", H, / viewBox="[^"]*"/, ""],
+  ["remove white paper", P, 'fill="#FFFFFF"', 'fill="none"'],
+  ["lose an initial", H, '<path fill="#CF2F14"', '<path fill="#111111"'],
+  ["alter the source mark", H, 'id="mark" fill="#CF2F14" d="M12', 'id="mark" fill="#CF2F14" d="M18'],
+  ["missing drawing", P, 'id="motorbay"', 'id="missing"'],
+  ["invent a role", R, "help build Better Airport", "own Better Airport"],
+  ["link Motorbay to the portfolio", R, "projects/apprenticeship-fullstack-system", "projects/1r6-portfolio"],
+
+  // Mutate the checkers too. A permanently green helper must not pass its unit tests.
+  ["missingProjects returns []", C, "export function missingProjects(readme, fixture) {", "$&\n  return [];"],
   ["missingProjects ignores link", C, "r.slug === p.slug && r.name === p.name", "r.name === p.name"],
-  ["unknownProjects returns []", C, "export function unknownProjects(readme, fixture) {",
-    "export function unknownProjects(readme, fixture) {\n  return [];"],
+  ["unknownProjects returns []", C, "export function unknownProjects(readme, fixture) {", "$&\n  return [];"],
   ["unknownProjects matches slug only", C, "p.slug === r.slug && p.name === r.name", "p.slug === r.slug"],
-  ["badge upper bound removed", C, "|| r.badges.length > 4", ""],
-  ["badgeLabelMismatches returns []", C, "export function badgeLabelMismatches(readme) {",
-    "export function badgeLabelMismatches(readme) {\n  return [];"],
-  ["projectRowProblems returns []", C, "export function projectRowProblems(readme, fixture) {",
-    "export function projectRowProblems(readme, fixture) {\n  return [];"],
-  ["tagline check removed", C, "if (p.tagline && !r.row", "if (false && !r.row"],
-  ["badge stack check removed", C, "if (!p.skills.includes(b))", "if (false)"],
-  ["badge count check removed", C, "if (r.badges.length < 2 || r.badges.length > 4)", "if (false)"],
-  ["stackDiff returns null", C, "export function stackDiff(readme, fixture) {",
-    "export function stackDiff(readme, fixture) {\n  return null;"],
+  ["ignore malformed rows", C, "return readmeProjects(readme)\n", "$&    .filter((r) => r.slug)\n"],
+  ["projectRowProblems returns []", C, "export function projectRowProblems(readme, fixture) {", "$&\n  return [];"],
+  ["tagline check removed", C, "r.tagline !== p.tagline", "false"],
+  ["tool ownership removed", C, "!p.skills.includes(tool)", "false"],
+  ["tool lower bound removed", C, "r.tools.length < 2 || ", ""],
+  ["tool upper bound removed", C, " || r.tools.length > 4", ""],
+  ["tool uniqueness ignored", C, " || new Set(r.tools).size !== r.tools.length", ""],
+  ["stackDiff returns null", C, "export function stackDiff(readme, fixture) {", "$&\n  return null;"],
   ["stackDiff ignores level", C, '(s) => s.level === "CORE"', "(s) => s"],
-  ["aboutLines returns null", C, "export function aboutLines(readme) {",
-    "export function aboutLines(readme) {\n  return null;"],
-  ["staleFutureClaims returns []", C, "export function staleFutureClaims(readme, today = new Date()) {",
-    "export function staleFutureClaims(readme, today = new Date()) {\n  return [];"],
+  ["aboutLines returns null", C, "export function aboutLines(readme) {", "$&\n  return null;"],
+  ["staleFutureClaims returns []", C, "export function staleFutureClaims(readme, today = new Date()) {", "$&\n  return [];"],
   ["date comparison flipped", C, "<= today", "> today"],
   ["season month ignored", C, "else if (when in SEASON_END)", "else if (false)"],
   ["season month forced late", C, "SEASON_END[when] - 3", "11"],
 ];
 
+function suite() {
+  const result = spawnSync(process.execPath, ["--test", "--test-reporter=tap"], { encoding: "utf8" });
+  if (result.error) throw result.error;
+  if (result.signal) throw new Error(`Test process killed by ${result.signal}`);
+  return result;
+}
+
+const baseline = suite();
+if (baseline.status !== 0) throw new Error(`Broken baseline:\n${baseline.stdout}${baseline.stderr}`);
+const unproven = new Set([...baseline.stdout.matchAll(/^ok \d+ - (.+)$/gm)].map((m) => m[1]));
+if (!unproven.size) throw new Error("No tests found");
 let survived = 0;
 for (const [name, file, from, to] of cases) {
   const orig = readFileSync(file, "utf8");
   const mutated = orig.replace(from, to);
   if (mutated === orig) throw new Error(`sabotage did not apply: ${name}`);
-  writeFileSync(file, mutated);
   try {
-    const ok = spawnSync(process.execPath, ["--test"], { encoding: "utf8" }).status === 0;
-    if (ok) survived++;
-    console.log(`| ${name} | ${ok ? "SURVIVED" : "DETECTED"} |`);
+    writeFileSync(file, mutated);
+    const { status, stdout, stderr } = suite();
+    const failing = [...stdout.matchAll(/^not ok \d+ - (.+)$/gm)].map((m) => m[1]);
+    if (status !== 0 && (!failing.length || !stdout.includes("ERR_ASSERTION"))) {
+      throw new Error(`Unexpected failure for ${name}:\n${stdout}${stderr}`);
+    }
+    if (!status) survived++;
+    for (const test of failing) unproven.delete(test);
+    console.log(`| ${name} | ${status ? "DETECTED" : "SURVIVED"} | ${failing.join(", ")} |`);
   } finally {
     writeFileSync(file, orig);
   }
 }
-process.exit(survived ? 1 : 0);
+if (unproven.size) console.error("Tests never triggered:", [...unproven]);
+if (survived || unproven.size) process.exitCode = 1;
